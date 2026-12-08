@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a036845c85e5495a8c42a9b410829dc, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Lumberjack.GameConfig
+  moveSpeed: 4
+  turnSpeed: 720
+  attackCooldown: 0.5
+  interactRadius: 1.8
+  interactForwardOffset: 0.8
+  treeMaxHealth: 3
+  hitStrength: 1
+  treeRespawnTime: 8
+  logsPerTree: 3
+  logSpeed: 3.5
+  bagCapacity: 10
+  logFlySpeed: 14
+  boardMillTime: 1.2
+  boardPrice: 4
+  millBoardCapacity: 20
+  millMaxVisible: 20
+  sellMaxVisible: 10
+  coinMaxVisible: 30
+  pricePerLog: 1
+  sellCooldown: 0.3
+  startingCoins: 0

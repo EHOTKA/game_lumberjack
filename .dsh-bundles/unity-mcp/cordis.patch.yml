@@ -1,0 +1,23 @@
+# Unity MCP: connects dsh-mcp-client to the MCP-for-Unity local HTTP server.
+# The port is read at startup from the pid file that the Unity editor's
+# MCP For Unity bridge writes (mcp_http_<port>.pid), so non-default ports work.
+- insert:
+    - id: mcp-unity
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: unity
+        transport: streamable-http
+        url: !!js '(function () {
+            var fs = process.getBuiltinModule("node:fs");
+            try {
+              var dir = "/Users/nikita/My project/Library/MCPForUnity/RunState";
+              var pid = fs.readdirSync(dir).filter(function (n) {
+                return /^mcp_http_\d+\.pid$/.test(n);
+              }).sort(function (a, b) {
+                return fs.statSync(dir + "/" + b).mtimeMs - fs.statSync(dir + "/" + a).mtimeMs;
+              })[0];
+              if (pid) return "http://127.0.0.1:" + pid.match(/\d+/)[0] + "/mcp";
+            } catch (_) {}
+            return "http://127.0.0.1:8080/mcp";
+          })()'
+        failOnStartupError: true

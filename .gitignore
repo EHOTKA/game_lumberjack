@@ -1,0 +1,40 @@
+# Unity — сгенерированные папки
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Unity — служебные файлы
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.unitypackage
+*.apk
+*.aab
+*.app
+crashlytics-build.properties
+
+# IDE
+.vs/
+.idea/
+.vscode/settings.json
+*.csproj
+*.sln
+*.slnx
+*.user
+*.userprefs
+*.pidb
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Прочее
+*.log
