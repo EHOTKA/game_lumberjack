@@ -38,3 +38,7 @@ crashlytics-build.properties
 
 # Прочее
 *.log
+
+# Инструменты разработки (локальные, не часть проекта)
+.dsh/
+.dsh-bundles/

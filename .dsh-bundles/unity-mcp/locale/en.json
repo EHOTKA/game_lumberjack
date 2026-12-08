@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "Unity MCP connection",
-    "description": "Connects the agent to the MCP For Unity server running inside the Unity editor, so its tools can inspect and edit the open project.",
-    "detail": "docs/DETAIL.md"
-  }
-}
