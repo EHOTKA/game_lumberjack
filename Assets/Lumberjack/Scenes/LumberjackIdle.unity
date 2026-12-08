@@ -554,13 +554,37 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1281414783168402328, guid: e752fe4173ee74ca9976866ff004ee82, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1045836849}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -7981514964708312862, guid: e752fe4173ee74ca9976866ff004ee82, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 451267653}
   m_SourcePrefab: {fileID: 3150474306388093854, guid: e752fe4173ee74ca9976866ff004ee82, type: 3}
 --- !u!4 &395534802 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -6601043233671942095, guid: e752fe4173ee74ca9976866ff004ee82, type: 3}
   m_PrefabInstance: {fileID: 395534801}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &451267651 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7981514964708312862, guid: e752fe4173ee74ca9976866ff004ee82, type: 3}
+  m_PrefabInstance: {fileID: 395534801}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &451267653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 451267651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd38b1bea486f452fa61ee45a1c03185, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lumberjack.CharacterAnimationDriver
+  controller: {fileID: 754641931}
+  walkSpeedThreshold: 0.1
+  speedSmoothing: 8
+  walkSpeedReference: 4
 --- !u!1 &494357741
 GameObject:
   m_ObjectHideFlags: 0
@@ -913,7 +937,6 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: e6de2a41f87514ba496cca34a90e1854, type: 2}
   bagRoot: {fileID: 1219026901}
   firstSlotLocalPosition: {x: 0, y: 0.15, z: -0.32}
-  slotLayerHeight: 0.12
 --- !u!1 &824228261
 GameObject:
   m_ObjectHideFlags: 0
