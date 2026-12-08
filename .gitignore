@@ -42,3 +42,4 @@ crashlytics-build.properties
 # Инструменты разработки (локальные, не часть проекта)
 .dsh/
 .dsh-bundles/
+.vscode/
