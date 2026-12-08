@@ -21,11 +21,28 @@ namespace Lumberjack
 
         private Animator animator;
         private float smoothedSpeed;
+        private bool hasSpeedParam;
+        private bool hasMovingParam;
 
         private void Awake()
         {
             animator = GetComponent<Animator>();
             if (controller == null) controller = GetComponentInParent<PlayerController>();
+
+            // Проверяем наличие параметров, чтобы не спамить ошибками при несовпадении контроллера
+            if (animator != null && animator.runtimeAnimatorController != null)
+            {
+                foreach (var p in animator.parameters)
+                {
+                    if (p.nameHash == SpeedParam) hasSpeedParam = true;
+                    if (p.nameHash == MovingParam) hasMovingParam = true;
+                }
+
+                if (!hasSpeedParam)
+                {
+                    Debug.LogWarning("CharacterAnimationDriver: в Animator нет параметра 'Speed' — темп ходьбы не будет управляться.", this);
+                }
+            }
         }
 
         private void Update()
@@ -46,8 +63,9 @@ namespace Lumberjack
 
             // Параметр нормирован 0..1: 1 — обычная скорость ходьбы
             float normalized = Mathf.Clamp01(smoothedSpeed / Mathf.Max(0.01f, walkSpeedReference));
-            animator.SetFloat(SpeedParam, normalized);
-            animator.SetBool(MovingParam, target > walkSpeedThreshold);
+
+            if (hasSpeedParam) animator.SetFloat(SpeedParam, normalized);
+            if (hasMovingParam) animator.SetBool(MovingParam, target > walkSpeedThreshold);
         }
     }
 }
