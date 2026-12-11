@@ -8,7 +8,7 @@ namespace Lumberjack
     {
         [SerializeField] private GameConfig config;
         [SerializeField] private InputActionAsset inputActions;
-        [SerializeField] private LumberjackAnimator animator;
+        [SerializeField] private CharacterAnimatorDriver characterAnimator;
 
         private InputAction attackAction;
         private float nextAttackTime;
@@ -17,7 +17,7 @@ namespace Lumberjack
 
         private void Awake()
         {
-            if (animator == null) animator = GetComponent<LumberjackAnimator>();
+            if (characterAnimator == null) characterAnimator = GetComponentInChildren<CharacterAnimatorDriver>();
             if (inputActions != null) attackAction = inputActions.FindAction("Attack", false);
         }
 
@@ -53,37 +53,22 @@ namespace Lumberjack
             float cooldown = config != null ? config.attackCooldown : 0.5f;
             nextAttackTime = Time.time + cooldown;
 
-            if (animator != null) animator.PlaySwing();
+            if (characterAnimator != null) characterAnimator.PlaySwing();
 
             TreeBehavior tree = FindTarget();
             CurrentTarget = tree;
             if (tree == null)
             {
-                // Нет дерева рядом — собираем доски на пилораме или монеты на споте продажи
-                bool collected = false;
-
-                var mill = FindFirstObjectByType<MillSpot>();
-                if (mill != null && mill.PlayerInside && mill.ReadyBoards > 0)
-                {
-                    collected |= mill.CollectBoards() > 0;
-                }
-
-                if (!collected)
-                {
-                    foreach (var spot in FindObjectsByType<SellSpot>(FindObjectsSortMode.None))
-                    {
-                        if (spot.PendingCoins > 0 && spot.CollectCoins() > 0)
-                        {
-                            break;
-                        }
-                    }
-                }
-
+                // Доски и монеты больше не забираются атакой: их подбирают
+                // зоны выдачи при подходе игрока.
                 return;
             }
 
             float strength = config != null ? config.hitStrength : 1f;
-            tree.TakeHit(strength);
+            if (tree.TakeHit(strength))
+            {
+                AudioManager.Get()?.PlayChop(tree.transform.position + Vector3.up * 1.2f);
+            }
         }
 
         private TreeBehavior FindTarget()

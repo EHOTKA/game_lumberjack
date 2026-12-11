@@ -15,13 +15,13 @@ namespace Lumberjack
         [SerializeField] private PlayerLoad playerLoad;
         [SerializeField] private GameObject boardVisualPrefab;
         [SerializeField] private Transform boardStackRoot;
+        [SerializeField] private MillPickupSpot pickupSpot;
         [SerializeField] private Renderer spotVisual;
         [SerializeField] private StackDisplay logStack;
         [SerializeField] private Color idleColor = new Color(0.95f, 0.75f, 0.15f, 0.4f);
         [SerializeField] private Color activeColor = new Color(0.4f, 0.95f, 0.4f, 0.5f);
 
         private readonly List<GameObject> pendingLogs = new List<GameObject>();
-        private readonly List<GameObject> readyBoards = new List<GameObject>();
         private float millTimer;
         private bool playerInside;
 
@@ -29,7 +29,9 @@ namespace Lumberjack
         public event Action Changed;
 
         public int PendingLogs => pendingLogs.Count;
-        public int ReadyBoards => readyBoards.Count;
+
+        /// <summary>Готовые доски лежат на зоне выдачи.</summary>
+        public int ReadyBoards => pickupSpot != null ? pickupSpot.ReadyBoards : 0;
         public bool PlayerInside => playerInside;
 
         private void Awake()
@@ -101,34 +103,14 @@ namespace Lumberjack
                 pendingLogs.Add(null);
             }
 
+            if (count > 0)
+            {
+                AudioManager.Get()?.PlayDeposit(transform.position + Vector3.up * 0.8f);
+            }
+
             RefreshStack();
             Changed?.Invoke();
             return count;
-        }
-
-        /// <summary>Собирает готовые доски в сумку игрока по действию взаимодействия.</summary>
-        public int CollectBoards()
-        {
-            if (!playerInside || playerLoad == null)
-            {
-                return 0;
-            }
-
-            int collected = 0;
-            while (readyBoards.Count > 0 && playerLoad.CanAccept(LoadItemType.Boards))
-            {
-                var board = readyBoards[readyBoards.Count - 1];
-                readyBoards.RemoveAt(readyBoards.Count - 1);
-                if (board != null) Destroy(board);
-
-                if (playerLoad.TryAdd(LoadItemType.Boards, boardVisualPrefab))
-                {
-                    collected++;
-                }
-            }
-
-            if (collected > 0) Changed?.Invoke();
-            return collected;
         }
 
         private void Update()
@@ -139,7 +121,7 @@ namespace Lumberjack
             }
 
             int capacity = config.millBoardCapacity;
-            if (readyBoards.Count >= capacity)
+            if (ReadyBoards >= capacity)
             {
                 return;
             }
@@ -157,16 +139,22 @@ namespace Lumberjack
             Changed?.Invoke();
         }
 
+        /// <summary>Готовая доска появляется на зоне выдачи рядом с пилорамой.</summary>
         private void SpawnBoard()
         {
-            GameObject visual = boardVisualPrefab != null
-                ? Instantiate(boardVisualPrefab, boardStackRoot)
-                : new GameObject("Board");
+            if (pickupSpot != null)
+            {
+                pickupSpot.Deposit(1);
+                return;
+            }
 
-            visual.transform.localPosition = new Vector3(0f, 0.6f + readyBoards.Count * 0.06f, 0f);
-            visual.transform.localRotation = Quaternion.identity;
-            foreach (var col in visual.GetComponentsInChildren<Collider>()) col.enabled = false;
-            readyBoards.Add(visual);
+            Debug.LogWarning("MillSpot: не задана зона выдачи — доски некуда класть.", this);
+        }
+
+        /// <summary>Привязывает зону выдачи досок.</summary>
+        public void SetPickupSpot(MillPickupSpot spot)
+        {
+            if (spot != null) pickupSpot = spot;
         }
 
         private void Paint(Color color)

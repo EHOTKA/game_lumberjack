@@ -14,6 +14,7 @@ namespace Lumberjack
         [SerializeField] private LoadItemType sellsType = LoadItemType.Boards;
         [SerializeField] private StackDisplay deliveredStack;
         [SerializeField] private StackDisplay coinStack;
+        [SerializeField] private CoinPickupSpot coinPickupSpot;
         [SerializeField] private float settleSeconds = 0.6f;
         [SerializeField] private Color idleColor = new Color(0.95f, 0.75f, 0.15f, 0.35f);
         [SerializeField] private Color activeColor = new Color(0.4f, 0.95f, 0.4f, 0.5f);
@@ -21,12 +22,12 @@ namespace Lumberjack
         private bool playerInside;
         private int shownDelivered;
         private float settleTimer;
-        private int pendingCoins;
 
         /// <summary>Вызывается при изменении суммы монет, ждущих подбора.</summary>
         public event Action<int> CoinsChanged;
 
-        public int PendingCoins => pendingCoins;
+        /// <summary>Монеты ждут подбора на зоне выдачи.</summary>
+        public int PendingCoins => coinPickupSpot != null ? coinPickupSpot.ReadyCoins : 0;
 
         public int SoldTotal { get; private set; }
         public LoadItemType SellsType => sellsType;
@@ -102,7 +103,7 @@ namespace Lumberjack
             RefreshCoins();
         }
 
-        /// <summary>Добавляет монеты на спот.</summary>
+        /// <summary>Отправляет награду на зону выдачи монет.</summary>
         public void AddCoins(int amount)
         {
             if (amount <= 0)
@@ -110,30 +111,23 @@ namespace Lumberjack
                 return;
             }
 
-            pendingCoins += amount;
-            RefreshCoins();
-            CoinsChanged?.Invoke(pendingCoins);
-        }
-
-        /// <summary>Подбирает монеты в баланс (только в зоне спота).</summary>
-        public int CollectCoins()
-        {
-            if (!playerInside || wallet == null || pendingCoins <= 0)
+            if (coinPickupSpot != null)
             {
-                return 0;
+                coinPickupSpot.Deposit(amount);
             }
 
-            int amount = pendingCoins;
-            pendingCoins = 0;
-            wallet.Add(amount);
-            RefreshCoins();
-            CoinsChanged?.Invoke(pendingCoins);
-            return amount;
+            CoinsChanged?.Invoke(PendingCoins);
+        }
+
+        /// <summary>Привязывает зону выдачи монет.</summary>
+        public void SetCoinPickupSpot(CoinPickupSpot spot)
+        {
+            coinPickupSpot = spot;
         }
 
         private void RefreshCoins()
         {
-            if (coinStack != null) coinStack.SetCount(pendingCoins);
+            if (coinStack != null) coinStack.SetCount(PendingCoins);
         }
 
         /// <summary>Цена одного предмета для этого спота.</summary>
@@ -169,6 +163,11 @@ namespace Lumberjack
             shownDelivered += count;
             settleTimer = settleSeconds;
             if (deliveredStack != null) deliveredStack.SetCount(shownDelivered);
+
+            if (count > 0)
+            {
+                AudioManager.Get()?.PlayDeposit(transform.position + Vector3.up * 0.8f);
+            }
 
             return true;
         }

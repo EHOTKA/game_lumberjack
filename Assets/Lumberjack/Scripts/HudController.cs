@@ -12,20 +12,16 @@ namespace Lumberjack
         [SerializeField] private Text coinsText;
         [SerializeField] private Text queueText;
         [SerializeField] private Text millText;
-        [SerializeField] private Text spotCoinsText;
-        [SerializeField] private SellSpot sellSpot;
 
         public int DisplayedCoins { get; private set; }
         public int DisplayedQueue { get; private set; }
         public string DisplayedLoadLabel { get; private set; } = string.Empty;
-        public int PendingSpotCoins { get; private set; }
 
         private void Awake()
         {
             if (wallet == null) wallet = FindFirstObjectByType<Wallet>();
             if (playerLoad == null) playerLoad = FindFirstObjectByType<PlayerLoad>();
             if (mill == null) mill = FindFirstObjectByType<MillSpot>();
-            if (sellSpot == null) sellSpot = FindFirstObjectByType<SellSpot>();
         }
 
         private void OnEnable()
@@ -47,18 +43,6 @@ namespace Lumberjack
                 mill.Changed += RefreshMill;
                 RefreshMill();
             }
-
-            if (sellSpot != null)
-            {
-                sellSpot.CoinsChanged += OnSpotCoinsChanged;
-                OnSpotCoinsChanged(sellSpot.PendingCoins);
-            }
-        }
-
-        private void OnSpotCoinsChanged(int pending)
-        {
-            PendingSpotCoins = pending;
-            if (spotCoinsText != null) spotCoinsText.text = "Монеты на споте: " + pending;
         }
 
         private void OnDisable()
@@ -66,7 +50,6 @@ namespace Lumberjack
             if (wallet != null) wallet.BalanceChanged -= OnBalanceChanged;
             if (playerLoad != null) playerLoad.Changed -= OnLoadChanged;
             if (mill != null) mill.Changed -= RefreshMill;
-            if (sellSpot != null) sellSpot.CoinsChanged -= OnSpotCoinsChanged;
         }
 
         private void OnBalanceChanged(int balance)

@@ -13,6 +13,9 @@ namespace Lumberjack
 
         private readonly List<GameObject> slots = new List<GameObject>();
 
+        /// <summary>Шаг стопки в локальном пространстве сумки; фиксируется по первой единице серии.</summary>
+        private float stackStep;
+
         /// <summary>Вызывается при изменении содержимого сумки.</summary>
         public event Action<int> Changed;
 
@@ -24,6 +27,32 @@ namespace Lumberjack
         private void Awake()
         {
             if (bagRoot == null) bagRoot = transform;
+
+            // Сумка всегда стартует пустой: вычищаем визуалы, попавшие в сцену
+            // без записи в slots (например, сохранённые вручную при отладке).
+            ClearStrayVisuals();
+        }
+
+        /// <summary>Удаляет дочерние визуалы сумки, которые не отслеживаются в слотах.</summary>
+        private void ClearStrayVisuals()
+        {
+            for (int i = bagRoot.childCount - 1; i >= 0; i--)
+            {
+                Transform child = bagRoot.GetChild(i);
+                if (slots.Contains(child.gameObject))
+                {
+                    continue;
+                }
+
+                if (Application.isPlaying)
+                {
+                    Destroy(child.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(child.gameObject);
+                }
+            }
         }
 
         public void SetConfig(GameConfig gameConfig)
@@ -68,14 +97,19 @@ namespace Lumberjack
                 visual.transform.localRotation = visualPrefab.transform.localRotation;
                 visual.transform.localScale = sourceScale * bagScale;
 
-                // Высота стопки берётся из реального размера предмета, поэтому
-                // предметы лежат целиком и не перекрывают друг друга
-                float itemHeight = BagItemHeight(visual);
-                // Зазор между слоями, чтобы каждая единица читалась отдельно
-                float gap = type == LoadItemType.Boards ? itemHeight * 0.8f : 0.02f;
-                float layerHeight = itemHeight + gap;
+                // Шаг стопки фиксируется по первому предмету серии. Высота берётся из
+                // локальных габаритов, а не из мирового AABB: сумка наклонена вместе
+                // с костью, и мировой AABB у плоских досок завышается наклоном.
+                if (stackStep <= 0f)
+                {
+                    // Зазор задаётся отдельно по типу груза: у плоских досок нужен
+                    // заметный просвет, чтобы слои читались, а у толстых брёвен
+                    // его достаточно минимального, иначе стопка разъезжается.
+                    float gapFactor = type == LoadItemType.Boards ? 1.12f : 1.02f;
+                    stackStep = BagItemThickness(visual) * gapFactor;
+                }
 
-                visual.transform.localPosition = SlotPosition(index, layerHeight);
+                visual.transform.localPosition = SlotPosition(index, stackStep);
                 foreach (var col in visual.GetComponentsInChildren<Collider>()) col.enabled = false;
             }
 
@@ -96,33 +130,45 @@ namespace Lumberjack
 
             slots.Clear();
             Type = LoadItemType.None;
+            stackStep = 0f;
             Changed?.Invoke(Count);
             return count;
         }
 
-        /// <summary>Высота предмета в сумке по его реальным габаритам.</summary>
-        private float BagItemHeight(GameObject visual)
+        /// <summary>
+        /// Вертикальный размер предмета в сумке.
+        /// Для укладки берётся наименьший габарит, повёрнутый вертикально: предметы
+        /// в сумке укладываются «плашмя», поэтому важна именно их толщина, а не
+        /// раздутый наклоном сумки мировой AABB.
+        /// </summary>
+        private float BagItemThickness(GameObject visual)
         {
             var renderer = visual.GetComponentInChildren<Renderer>(true);
-            return renderer != null ? renderer.bounds.size.y : 0.06f;
+            if (renderer == null)
+            {
+                return 0.06f;
+            }
+
+            // Габариты с учётом масштаба, под которым предмет лежит в сумке.
+            Vector3 lossy = visual.transform.lossyScale;
+            Vector3 size = renderer.localBounds.size;
+            Vector3 scaled = new Vector3(
+                Mathf.Abs(size.x * lossy.x),
+                Mathf.Abs(size.y * lossy.y),
+                Mathf.Abs(size.z * lossy.z));
+
+            // Наименьший габарит соответствует толщине лежащего предмета.
+            float thin = Mathf.Min(scaled.x, Mathf.Min(scaled.y, scaled.z));
+            return thin > 0.0001f ? thin : 0.06f;
         }
 
         /// <summary>
-        /// Раскладка на спине: одна единица на ряд, ряды растут ВВЕРХ на высоту предмета.
-        /// Ширина слота берётся из размера префаба, поэтому предметы не перекрывают друг друга.
+        /// Раскладка на спине: одна единица на ряд, ряды растут ВВЕРХ ровной стопкой.
+        /// Без смещения по глубине, иначе предметы в стопке расходятся вперёд-назад.
         /// </summary>
         private Vector3 SlotPosition(int layer, float layerHeight)
         {
-            Vector3 basePosition = firstSlotLocalPosition
-                                   + new Vector3(0f, layer * layerHeight, 0f);
-
-            // Небольшой сдвиг по глубине через ряд, чтобы стопка читалась поштучно
-            if (layer > 0)
-            {
-                basePosition.z += (layer % 2 == 0 ? 0.012f : -0.012f);
-            }
-
-            return basePosition;
+            return firstSlotLocalPosition + new Vector3(0f, layer * layerHeight, 0f);
         }
     }
 }

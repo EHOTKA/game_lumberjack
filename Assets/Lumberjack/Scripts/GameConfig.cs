@@ -33,7 +33,7 @@ namespace Lumberjack
         public float treeRespawnTime = 8f;
 
         [Tooltip("Сколько брёвен даёт одно срубленное дерево")]
-        public int logsPerTree = 3;
+        public int logsPerTree = 2;
 
         [Header("Бревно / Транспорт")]
         [Tooltip("Скорость движения брёвен по дорожке, м/с")]

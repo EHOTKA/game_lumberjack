@@ -18,6 +18,7 @@ sysinfo.txt
 *.apk
 *.aab
 *.app
+firstBuild_BackUpThisFolder_ButDontShipItWithYourGame/
 crashlytics-build.properties
 
 # IDE

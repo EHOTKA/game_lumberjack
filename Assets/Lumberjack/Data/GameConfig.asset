@@ -20,7 +20,7 @@ MonoBehaviour:
   treeMaxHealth: 3
   hitStrength: 1
   treeRespawnTime: 8
-  logsPerTree: 3
+  logsPerTree: 2
   logSpeed: 3.5
   bagCapacity: 10
   logFlySpeed: 14

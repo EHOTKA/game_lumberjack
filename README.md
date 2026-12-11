@@ -9,7 +9,14 @@
 - Unity 6 (6000.6.12f1), рендер URP
 - Cinemachine — камера от третьего лица
 - Input System — управление
-- glTFast — импорт модели персонажа
+- Humanoid-анимации — персонаж Blink LowPoly Human Male (`Assets/Blink`), клипы Idle / RunForward / MeleeAttack_TwoHanded
+- Топор — модель Beginner Axe (`Assets/Santutu`), закреплён на кости кисти `Wrist_R`
+
+## Персонаж
+
+Персонаж — гуманоидная модель с Humanoid-ригом, анимациями покоя, движения и удара. Топор
+и сумка с брёвнами закреплены на костях скелета, поэтому следуют за анимацией.
+Спецификация поведения — `openspec/specs/player-character`.
 
 ## Игровая петля
 
