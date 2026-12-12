@@ -22,6 +22,7 @@ namespace Lumberjack
         private bool playerInside;
         private int shownDelivered;
         private float settleTimer;
+        private float sellTimer;
 
         /// <summary>Вызывается при изменении суммы монет, ждущих подбора.</summary>
         public event Action<int> CoinsChanged;
@@ -55,6 +56,64 @@ namespace Lumberjack
         }
 
         private void Update()
+        {
+            UpdateSelling();
+            UpdateDeliveredStack();
+        }
+
+        /// <summary>
+        /// Продаёт по одной доске с интервалом `sellCooldown`, пока игрок в зоне
+        /// и в сумке есть товар. Так продажа занимает время, а не происходит рывком.
+        /// </summary>
+        private void UpdateSelling()
+        {
+            if (!playerInside || playerLoad == null || wallet == null || config == null)
+            {
+                sellTimer = 0f;
+                return;
+            }
+
+            if (playerLoad.Type != sellsType || playerLoad.Count <= 0)
+            {
+                sellTimer = 0f;
+                return;
+            }
+
+            sellTimer += Time.deltaTime;
+            if (sellTimer < config.sellCooldown)
+            {
+                return;
+            }
+
+            sellTimer = 0f;
+            SellOne();
+        }
+
+        /// <summary>Отдаёт одну единицу товара и начисляет монеты на зону выдачи.</summary>
+        private bool SellOne()
+        {
+            if (playerLoad == null || playerLoad.Type != sellsType || playerLoad.Count <= 0)
+            {
+                return false;
+            }
+
+            int price = Price;
+            playerLoad.RemoveOne();
+            SoldTotal += 1;
+
+            // Награда не начисляется сразу: появляются монеты, которые игрок подбирает
+            AddCoins(price);
+
+            // Показываем сданное на тележке, затем плавно убираем
+            shownDelivered += 1;
+            settleTimer = settleSeconds;
+            if (deliveredStack != null) deliveredStack.SetCount(shownDelivered);
+
+            AudioManager.Get()?.PlayDeposit(transform.position + Vector3.up * 0.8f);
+            return true;
+        }
+
+        private void UpdateDeliveredStack()
         {
             if (shownDelivered <= 0 || deliveredStack == null)
             {
@@ -134,6 +193,10 @@ namespace Lumberjack
         public int Price => config == null ? 0 : (sellsType == LoadItemType.Boards ? config.boardPrice : config.pricePerLog);
 
         /// <summary>Продаёт товар из сумки, если игрок в зоне и тип товара совпадает.</summary>
+        /// <summary>
+        /// Продаёт одну доску немедленно, если игрок в зоне и товар подходит.
+        /// Повторные продажи в Update идут по таймеру `sellCooldown`.
+        /// </summary>
         public bool TrySell()
         {
             if (!playerInside || playerLoad == null || wallet == null || config == null)
@@ -141,35 +204,13 @@ namespace Lumberjack
                 return false;
             }
 
-            if (playerLoad.Type != sellsType)
+            if (playerLoad.Type != sellsType || playerLoad.Count <= 0)
             {
                 return false;
             }
 
-            int count = playerLoad.Count;
-            if (count <= 0)
-            {
-                return false;
-            }
-
-            int earned = count * Price;
-            playerLoad.TakeAll();
-            SoldTotal += count;
-
-            // Награда не начисляется сразу: появляются монеты, которые игрок подбирает
-            AddCoins(earned);
-
-            // Показываем сданное на тележке, затем плавно убираем
-            shownDelivered += count;
-            settleTimer = settleSeconds;
-            if (deliveredStack != null) deliveredStack.SetCount(shownDelivered);
-
-            if (count > 0)
-            {
-                AudioManager.Get()?.PlayDeposit(transform.position + Vector3.up * 0.8f);
-            }
-
-            return true;
+            sellTimer = 0f;
+            return SellOne();
         }
 
         private void Paint(Color color)

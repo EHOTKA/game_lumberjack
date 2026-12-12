@@ -119,6 +119,29 @@ namespace Lumberjack
             return true;
         }
 
+        /// <summary>Убирает один предмет с вершины стопки. Возвращает true, если что-то убрано.</summary>
+        public bool RemoveOne()
+        {
+            if (slots.Count == 0)
+            {
+                return false;
+            }
+
+            int last = slots.Count - 1;
+            var visual = slots[last];
+            slots.RemoveAt(last);
+            if (visual != null) Destroy(visual);
+
+            if (slots.Count == 0)
+            {
+                Type = LoadItemType.None;
+                stackStep = 0f;
+            }
+
+            Changed?.Invoke(Count);
+            return true;
+        }
+
         /// <summary>Забирает весь груз. Возвращает число предметов.</summary>
         public int TakeAll()
         {

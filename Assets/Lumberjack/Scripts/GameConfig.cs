@@ -48,7 +48,7 @@ namespace Lumberjack
 
         [Header("Пилорама")]
         [Tooltip("Сколько секунд пилится одно бревно в доску")]
-        public float boardMillTime = 1.2f;
+        public float boardMillTime = 5f;
 
         [Tooltip("Цена одной доски на споте продажи, монет")]
         public int boardPrice = 4;
@@ -69,8 +69,8 @@ namespace Lumberjack
         [Tooltip("Цена одного бревна, монет")]
         public int pricePerLog = 1;
 
-        [Tooltip("Кулдаун между продажами, сек")]
-        public float sellCooldown = 0.3f;
+        [Tooltip("Сколько секунд продаётся одна доска")]
+        public float sellCooldown = 5f;
 
         [Header("Экономика")]
         [Tooltip("Стартовый баланс монет")]

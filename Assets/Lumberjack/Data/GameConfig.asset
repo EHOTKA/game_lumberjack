@@ -24,12 +24,12 @@ MonoBehaviour:
   logSpeed: 3.5
   bagCapacity: 10
   logFlySpeed: 14
-  boardMillTime: 1.2
+  boardMillTime: 5
   boardPrice: 4
   millBoardCapacity: 20
   millMaxVisible: 20
   sellMaxVisible: 10
   coinMaxVisible: 30
   pricePerLog: 1
-  sellCooldown: 0.3
+  sellCooldown: 5
   startingCoins: 0
