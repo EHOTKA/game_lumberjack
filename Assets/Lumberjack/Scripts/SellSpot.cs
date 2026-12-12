@@ -141,7 +141,10 @@ namespace Lumberjack
             playerLoad = load;
             playerInside = true;
             Paint(activeColor);
-            TrySell();
+
+            // Продажа не стартует мгновенно: первая доска уйдёт через `sellCooldown`,
+            // как и все последующие. Таймер запускается с нуля при входе.
+            sellTimer = 0f;
         }
 
         private void OnTriggerExit(Collider other)
@@ -191,27 +194,6 @@ namespace Lumberjack
 
         /// <summary>Цена одного предмета для этого спота.</summary>
         public int Price => config == null ? 0 : (sellsType == LoadItemType.Boards ? config.boardPrice : config.pricePerLog);
-
-        /// <summary>Продаёт товар из сумки, если игрок в зоне и тип товара совпадает.</summary>
-        /// <summary>
-        /// Продаёт одну доску немедленно, если игрок в зоне и товар подходит.
-        /// Повторные продажи в Update идут по таймеру `sellCooldown`.
-        /// </summary>
-        public bool TrySell()
-        {
-            if (!playerInside || playerLoad == null || wallet == null || config == null)
-            {
-                return false;
-            }
-
-            if (playerLoad.Type != sellsType || playerLoad.Count <= 0)
-            {
-                return false;
-            }
-
-            sellTimer = 0f;
-            return SellOne();
-        }
 
         private void Paint(Color color)
         {
