@@ -67,6 +67,14 @@ namespace Lumberjack
         /// </summary>
         private void UpdateSelling()
         {
+            // Проверка по геометрии, а не только по флагу триггера: при телепорте
+            // или изменении коллайдера OnTriggerExit может не сработать, и продажа
+            // застыла бы навсегда с устаревшим playerInside.
+            if (IsPlayerInsideZone())
+            {
+                playerInside = true;
+            }
+
             if (!playerInside || playerLoad == null || wallet == null || config == null)
             {
                 sellTimer = 0f;
@@ -128,6 +136,30 @@ namespace Lumberjack
                 shownDelivered = 0;
                 deliveredStack.SetCount(0);
             }
+        }
+
+        /// <summary>Находится ли игрок в зоне сдачи по геометрии.</summary>
+        private bool IsPlayerInsideZone()
+        {
+            PlayerLoad load = playerLoad;
+            if (load == null)
+            {
+                load = FindFirstObjectByType<PlayerLoad>();
+            }
+
+            if (load == null)
+            {
+                return false;
+            }
+
+            var zone = GetComponent<Collider>();
+            if (zone == null)
+            {
+                return false;
+            }
+
+            Vector3 point = load.transform.position + Vector3.up * 0.5f;
+            return zone.bounds.Contains(point);
         }
 
         private void OnTriggerEnter(Collider other)
